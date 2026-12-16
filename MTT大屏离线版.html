@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html data-page-node-id="rm1sh0mfz5b73LdtOGaKvT" lang="zh-CN">
+<head data-page-node-id="8Ge3CwdKUU9T5cqNh9JXye">
+<script data-page-node-id="aAYNCzEipLmV8XTBCjsW3I" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="IFTrUTWjwYBb0qXQfwhYal" charset="utf-8">
+<meta data-page-node-id="ITjAt6qVqiN4imEILn16dG" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="CffNbErnoDvufzah5LPRXa" data-pnid-children="9mVgeITcMF3uZZYQWHDobr">MTT 锦标赛大屏 · 离线版</title>
+<style data-page-node-id="Z7chNb1LY9JZKzUFCuSCrZ" data-pnid-children="w2ORR2KHqpMUGUKaNzIfh7">
+:root{--bg:#0b0d12;--card:#141821;--card2:#1a1f2b;--line:#2a3142;--gold:#f0c060;--gold-dim:#a9813a;--txt:#f4f6fb;--muted:#8c94a8;--green:#4fd18b;--orange:#ff9a45;--red:#ff4d4f;--blue:#6aa9ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app{position:relative;width:100vw;height:100vh;display:grid;grid-template-rows:11vh 1fr 12vh;background:radial-gradient(ellipse at 50% -10%,#1c2233 0%,var(--bg) 62%);transition:background .6s}
+#app.break{background:radial-gradient(ellipse at 50% -10%,#1b2540 0%,#0a0e18 65%)}
+
+#topbar{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:2vw;padding:0 2.6vw;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.8vw;font-size:clamp(18px,2.1vw,40px);font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mark{color:var(--gold);font-size:clamp(24px,2.8vw,52px);text-shadow:0 0 26px rgba(240,192,96,.45)}
+.event-wrap{text-align:center;min-width:0}
+.event{font-size:clamp(20px,2.6vw,50px);font-weight:800;letter-spacing:.14em;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-sub{margin-top:.5vh;font-size:clamp(9px,.82vw,15px);letter-spacing:.32em;color:var(--muted)}
+.right{display:flex;align-items:center;justify-content:flex-end;gap:1.4vw}
+.pill{padding:.7vh 1.3vw;border-radius:99px;font-size:clamp(12px,1.1vw,21px);font-weight:700;letter-spacing:.12em;background:#2a3142;color:var(--muted)}
+.pill.run{background:rgba(79,209,139,.14);color:var(--green);box-shadow:0 0 0 1px rgba(79,209,139,.35) inset}
+.pill.pause{background:rgba(255,154,69,.14);color:var(--orange);box-shadow:0 0 0 1px rgba(255,154,69,.35) inset}
+.pill.break{background:rgba(106,169,255,.14);color:var(--blue);box-shadow:0 0 0 1px rgba(106,169,255,.35) inset}
+.wallclock{font-size:clamp(14px,1.35vw,26px);color:var(--muted);letter-spacing:.06em}
+.op-btn{position:absolute;top:1.2vh;right:1vw;z-index:5;border:1px solid var(--line);background:#1a202c;color:var(--muted);border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.op-btn:hover{color:var(--gold);border-color:var(--gold)}
+
+#main{display:grid;grid-template-columns:1.32fr 1fr;gap:1.8vw;padding:2.2vh 2.6vw 1.4vh;min-height:0}
+.timer-panel{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#161b26,#10141d);padding:2vh 2vw;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.level-top{display:flex;align-items:center;justify-content:center;gap:1.4vw;flex-wrap:wrap}
+.level-tag{font-size:clamp(12px,1.15vw,22px);letter-spacing:.22em;color:var(--gold-dim);font-weight:700}
+.level-name{font-size:clamp(18px,2vw,38px);font-weight:700;letter-spacing:.08em}
+.big-timer{font-size:clamp(90px,13vw,250px);line-height:1.06;font-weight:800;letter-spacing:.02em;font-family:"Segoe UI",Consolas,monospace;color:var(--txt);text-shadow:0 0 60px rgba(240,192,96,.12);transition:color .3s}
+.big-timer.warn{color:var(--orange);animation:pulse 1.1s ease-in-out infinite}
+.big-timer.final{color:var(--red);animation:flash .55s steps(2,end) infinite}
+@keyframes pulse{50%{opacity:.62}}
+@keyframes flash{50%{opacity:.3}}
+.timer-caption{font-size:clamp(11px,1vw,19px);letter-spacing:.36em;color:var(--muted);margin-top:.6vh}
+.progress{width:min(88%,760px);height:clamp(7px,.75vh,14px);border-radius:99px;background:#252c3c;margin-top:2.4vh;overflow:hidden}
+.progress-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .25s linear}
+.next-up{margin-top:1.6vh;font-size:clamp(13px,1.25vw,24px);color:var(--muted);letter-spacing:.06em;text-align:center}
+.next-up b{color:var(--txt);font-size:clamp(16px,1.6vw,30px)}
+.next-up span{color:var(--blue);margin-left:1vw}
+
+.info-panel{display:grid;grid-template-rows:1.15fr 1fr;gap:1.6vh;min-height:0}
+.card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#161b26,#10141d);padding:2vh 2vw;display:flex;flex-direction:column;justify-content:center;box-shadow:0 18px 60px rgba(0,0,0,.3)}
+.card-title{font-size:clamp(13px,1.3vw,25px);font-weight:700;letter-spacing:.16em;color:var(--muted);display:flex;align-items:center;gap:.8vw}
+.card-title .en{font-size:clamp(9px,.8vw,15px);letter-spacing:.24em;color:#545c70;font-weight:600}
+.blind-row{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:1.6vh}
+.blind-cell{display:flex;flex-direction:column;gap:.4vh}
+.blind-cell .k{font-size:clamp(11px,1vw,19px);color:var(--muted);letter-spacing:.1em}
+.blind-cell b{font-size:clamp(38px,5.2vw,100px);line-height:1.08;color:var(--gold);font-family:"Segoe UI",Consolas,monospace;font-weight:800}
+.ante-line{margin-top:1.6vh;padding-top:1.2vh;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(12px,1.1vw,21px);color:var(--muted);letter-spacing:.12em}
+.ante-line b{font-size:clamp(22px,2.4vw,46px);color:var(--txt)}
+.players-num{font-size:clamp(56px,7.4vw,140px);line-height:1.05;font-weight:800;color:var(--txt);font-family:"Segoe UI",Consolas,monospace;margin-top:.6vh}
+.players-sub{font-size:clamp(12px,1.15vw,22px);color:var(--muted);letter-spacing:.08em}
+.players-sub b{color:var(--txt)}
+.players-sub i{display:inline-block;width:1px;height:1em;background:var(--line);margin:0 1vw;vertical-align:-.12em}
+
+#footer{display:flex;align-items:center;gap:2vw;padding:0 2.6vw;border-top:1px solid var(--line)}
+.strip{flex:1;display:flex;gap:.5vw;overflow:hidden;align-items:center;height:100%}
+.lv{min-width:0;flex:1;padding:1vh .5vw;border-radius:9px;text-align:center;border:1px solid #222939;background:#11151e;color:#5c6478;font-size:clamp(9px,.82vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.past{opacity:.45}
+.lv.now{border-color:var(--gold);background:rgba(240,192,96,.12);color:var(--gold);font-weight:800;box-shadow:0 0 22px rgba(240,192,96,.16)}
+.lv.br{color:var(--blue)}
+.badge-box{display:flex;align-items:center;gap:.9vw;flex-shrink:0;transition:opacity .45s}
+.badge-box.hide{opacity:0;visibility:hidden}
+.offline-badge{border:1px solid var(--gold-dim);color:var(--gold);border-radius:10px;padding:.8vh 1vw;font-size:clamp(11px,1.05vw,20px);font-weight:800;letter-spacing:.12em;text-align:center;line-height:1.4}
+.offline-badge small{font-size:.7em;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.badge-txt{font-size:clamp(9px,.85vw,16px);color:var(--muted);line-height:1.6;letter-spacing:.06em}
+#hint{position:absolute;left:50%;bottom:1vh;transform:translateX(-50%);font-size:12px;color:#4b5266;letter-spacing:.1em;pointer-events:none}
+#hint.hide{display:none}
+
+/* 控制面板 */
+#panel{position:fixed;top:0;right:0;width:min(460px,94vw);height:100%;z-index:50;background:#12161f;border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.55);transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column}
+#panel.open{transform:translateX(0)}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);flex-shrink:0}
+.ph b{font-size:16px;letter-spacing:.08em}
+.ph span{font-size:11px;color:var(--muted)}
+.pb{flex:1;overflow-y:auto;padding:16px 18px 30px}
+.sect{margin-bottom:20px}
+.sect>.h{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);margin-bottom:10px}
+.btn{display:block;width:100%;border:1px solid var(--line);background:#202736;color:var(--txt);border-radius:10px;padding:12px 8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.btn:active{filter:brightness(1.25)}
+.btn.primary{background:linear-gradient(135deg,#f0c060,#d19a3e);color:#1a1206;border-color:transparent;font-size:16px;padding:15px 8px}
+.btn.ghost{background:#1a202c}
+.btn.danger{background:transparent;border-color:#5a3038;color:#ff8a8a;font-size:12px}
+.btn.sm{font-size:12px;padding:10px 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g2 .btn,.g3 .btn{margin-bottom:0}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.counter .btn{width:64px;height:64px;border-radius:50%;font-size:26px;margin:0;padding:0;flex-shrink:0}
+.cnum{font-size:48px;font-weight:800;color:var(--gold);font-family:"Segoe UI",Consolas,monospace}
+.csub{text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px}
+.csub b{color:var(--txt)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+input{display:block;width:100%;margin-top:5px;background:#0f131c;border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;padding:10px;font-family:inherit;outline:none}
+input:focus{border-color:var(--gold)}
+.lrow{display:grid;grid-template-columns:1.25fr .62fr .72fr .72fr .68fr .45fr 28px;gap:4px;margin-bottom:6px;align-items:center}
+.lrow input{min-width:0;margin:0;padding:7px 4px;font-size:11px;text-align:center;border-radius:7px}
+.lrow input.n{text-align:left}
+.lrow input[type=number]{-moz-appearance:textfield}
+.lrow .del{width:28px;height:30px;border-radius:7px;border:1px solid #4a2b32;background:transparent;color:#ff8a8a;font-size:15px;cursor:pointer;padding:0}
+.lrow .brk{display:flex;align-items:center;justify-content:center}
+.lrow .brk input{width:15px;height:15px;padding:0;accent-color:var(--gold)}
+.lhead{display:grid;grid-template-columns:1.25fr .62fr .72fr .72fr .68fr .45fr 28px;gap:4px;font-size:9px;color:#5f677c;margin-bottom:6px;text-align:center}
+.tip{font-size:11px;color:#6b7387;line-height:1.7;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:var(--gold);color:#1a1206;font-size:13px;font-weight:700;padding:10px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body data-page-node-id="tirKNYtOmlHKPaQ3LhPe7T">
+<div data-page-node-id="RKIjcEkFlJ5QfvqiNjvHRO" id="app">
+  <button data-page-node-id="4M47ullYDg4zfBKPH8Ipiw" class="op-btn" id="opBtn"><!--pnid:fu3cC1MRMfzI0oD4C9pHdh-->☰ 控制面板 (C)</button>
+  <header data-page-node-id="T5Uz2kdeOqCR83QkYicwF9" id="topbar">
+    <div data-page-node-id="eCahpx17xvt4Dx9wCRtRjc" class="brand"><span data-page-node-id="8hYzERXSc3vXdKv5fFv1DV" class="mark"><!--pnid:KmKemH4bZ6HRUcm399POev-->♠</span><span data-page-node-id="ZusO4t5AaRtcsUibw1BcD8" id="venue"><!--pnid:t3QKG1t7w7o7FLbyQdJXqx-->奈斯否酒馆</span></div>
+    <div data-page-node-id="qXtvcF8E71co6t0BFVcB4O" class="event-wrap"><div data-page-node-id="YZw1OfWjjQDIIVgOPNJu7t" class="event" id="tournament"><!--pnid:paYLEwkHgoly6TVNUiaNU2-->奈斯否月赛</div><div data-page-node-id="LSWGGxJXSjYXbFUpsE20J6" class="event-sub"><!--pnid:enXig5JAlbBXWDe9QnDnWn-->TEXAS HOLD'EM · MULTI TABLE TOURNAMENT</div></div>
+    <div data-page-node-id="GsLTXOldQc0p0ey96h0zPb" class="right"><span data-page-node-id="o7XRw3AtBPbZ0AfgwGThMe" class="pill" id="statusPill"><!--pnid:eZQdi3ASIzvy7JoL6S7pyt-->未开始</span><span data-page-node-id="0xakPK6PshziCGKABPY1s7" class="wallclock" id="wallclock"><!--pnid:MW4OSDH55FnzXAPnRHYajS-->--:--</span></div>
+  </header>
+
+  <main data-page-node-id="g4z0HHieh22U82aEeK0fT9" id="main">
+    <section data-page-node-id="88U6LBXepIxwFW1ovdPanN" class="timer-panel">
+      <div data-page-node-id="WdGvzgGD5qeEoVU2gIWKur" class="level-top"><span data-page-node-id="ldbDOmNdSa1FtG2C60HT6Q" class="level-tag" id="levelTag"><!--pnid:14Mta4RCMwjRH6GRwzTeFl-->LEVEL 1 / 11</span><span data-page-node-id="vp1cmZTBTzDzllC1Rj2RmW" class="level-name" id="levelName"><!--pnid:H3MyBJjxGxr3rHLgyFPX9y-->第 1 级别</span></div>
+      <div data-page-node-id="ddACrpIej2op4yCtGgvvzG" class="big-timer" id="bigTimer"><!--pnid:mFgyYgqryJSAUEXwK1pk2z-->20:00</div>
+      <div data-page-node-id="wetB2qbDlmkmKFlaYDk0OC" class="timer-caption"><!--pnid:Hd44XxjcmkR9QqTIH6u1GD-->当前级别剩余时间</div>
+      <div data-page-node-id="9yib4Sr7zq5LdbTeauJULh" class="progress"><div data-page-node-id="jaIu1cLbojkHE3lT4nYJuj" class="progress-fill" id="progressFill"></div></div>
+      <div data-page-node-id="ll42m1iTOkfK5GVr02pap8" class="next-up"><!--pnid:7mDz4z8aVpA0vNjKCkpNGk-->下一级别 <b data-page-node-id="WUjZ8BU1nTzwde16lRh6eB" id="nextLevel"><!--pnid:eZF8kyIEficOYP6DFxyeOz-->200 / 400</b></div>
+    </section>
+    <section data-page-node-id="XLNzugQDC49dzOcCszZo5Y" class="info-panel">
+      <div data-page-node-id="rT3mtgY4wk1JZMIqoXq3yp" class="card blinds">
+        <div data-page-node-id="w1syuAJbtENUoBZOSyZpYX" class="card-title"><!--pnid:qf7bK0dZARPtZtlRffcjFc-->当前盲注 <span data-page-node-id="IDikN8VueHVGmqdmFX40Dr" class="en"><!--pnid:fP7V5D9RtHIcx0zXw8Cqic-->BLINDS</span></div>
+        <div data-page-node-id="plsQwX0A1vPRLeGHromBtp" class="blind-row">
+          <div data-page-node-id="0VaF9JMn7uiqcOFzXnizGB" class="blind-cell"><span data-page-node-id="utDlm2WnP8ZRlT0WcU0OqU" class="k"><!--pnid:27GZJZObROxbJarJaFJRn6-->小盲 SB</span><b data-page-node-id="eEDteOlpMNurmmqAOpahWf" id="sb"><!--pnid:zeS73wcBgypAVSN4lQd1wK-->100</b></div>
+          <div data-page-node-id="eY1ocXr3r9EUcq6iwpdXsa" class="blind-cell"><span data-page-node-id="Y7COVm0eUYXKNUdImlUs5Q" class="k"><!--pnid:Vb7EAxatBpTG5Ri9jlazO8-->大盲 BB</span><b data-page-node-id="nuvMKcQHGvPTlpGN4s1LUq" id="bb"><!--pnid:tmbxpS8HEWF98v4vV0P9W7-->200</b></div>
+        </div>
+        <div data-page-node-id="QbfY3amFBv1tPpfZOwVt6d" class="ante-line"><span data-page-node-id="vL8Hml7oPMdiDfoIo3IbqQ"><!--pnid:A12X6f5hh4zm8mtWq6YV1O-->前注 ANTE</span><b data-page-node-id="kfW0azuoezhtFaGlHQ1jIv" id="ante"><!--pnid:WWd9yAltx0nQxmFVVQyd3h-->0</b></div>
+      </div>
+      <div data-page-node-id="043G4WxcFMvQu0l7NOzU9C" class="card players">
+        <div data-page-node-id="akBYzgiPjbX53xzMaQVcFn" class="card-title"><!--pnid:YzHqdLeWSw8Eu1H7Qh1vwZ-->参赛人数 <span data-page-node-id="JZESg2jDh1Bxv8C0FKCjnT" class="en"><!--pnid:sgMyUOM7NarIEyF6rTaZbq-->ENTRIES</span></div>
+        <div data-page-node-id="B4qggJaia33VLrBQlRsRWt" class="players-num" id="entries"><!--pnid:uTAR0XsZBPVTcrmtBjI8a7-->30</div>
+        <div data-page-node-id="fXswFLGX2kuOVcMHM4LHHS" class="players-sub"><!--pnid:ZPmKDytoVz6tmtOXIGE3hF-->剩余选手 <b data-page-node-id="YothIiAiOk5fMjn60eEe2Z" id="remaining"><!--pnid:Bl5YgW7Cybp0NJ3CQvMFQW-->30</b><i data-page-node-id="B0NmS3PTDzjI3RFveJ9nJg"></i><!--pnid:lTK3317DhYIFfUid2QkZtg-->已淘汰 <b data-page-node-id="5EId57WcUwjZqEuGeiIzyf" id="eliminated"><!--pnid:Rn5Sq6LcEK5KIkaXGMUAjt-->0</b></div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-page-node-id="4yo7fA0krCszDpohBZIfvh" id="footer">
+    <div data-page-node-id="37rvDZLU6xYND0RR0L7gfU" class="strip" id="levelstrip"></div>
+    <div data-page-node-id="hicRpIs5QyilMmHJwUJVwQ" class="badge-box" id="badgeBox">
+      <div data-page-node-id="vkfRhZ0IcBSJRfdLMvoRMj" class="offline-badge"><!--pnid:R6SkjMPtDPgnifuZRtpTfL-->离 线 版<br data-page-node-id="qWpxElgh0L1wglZBRGLxTS"><small data-page-node-id="GuOzz8XDmUrd5R5vhU4YpA"><!--pnid:TIgFcj89I8ZoYoO4cEN65d-->双击即用 · 无需网络</small></div>
+      <div data-page-node-id="xtOcTXHITwcUPq6N8uLjcd" class="badge-txt"><!--pnid:ooLNvy93hl9dadU68xr8LR-->按 C 打开控制面板<br data-page-node-id="Ic3Ug42eNd1TsQc6qUUzMm"><!--pnid:Sin938pfNZyvEFwyNaU4pC-->按 F 全屏 · 空格开始/暂停</div>
+    </div>
+  </footer>
+  <div data-page-node-id="HihCrHn4XEz6hz6llnaxY6" id="hint"><!--pnid:XJM6aawlhOC9kTLg2tW6iH-->点击屏幕进入全屏并启用语音 · 快捷键见右下角</div>
+</div>
+
+<div data-page-node-id="tSKb5KcRoZgD5FjWd0W3tQ" id="panel">
+  <div data-page-node-id="FOLkyxObsYOrZgd14QwI6G" class="ph"><b data-page-node-id="DkkWxeNwccOrg6rkr7TcvK"><!--pnid:f1gFKUbdeTgrZuIQtkEWlK-->控制面板</b><span data-page-node-id="D37MnFmAeffXGVSVv8NxHS"><!--pnid:52M2r5wz9m4aqS0iGoiVHs-->按 C / Esc 关闭</span></div>
+  <div data-page-node-id="WuY0eUuOC5bOnb0ZxLdqB8" class="pb">
+    <div data-page-node-id="ATcjKCu4IXZ6RurVoeCD5T" class="sect">
+      <div data-page-node-id="utdQw2oFNL2oiVH22Ezphp" class="h"><!--pnid:6qV97dnI8YLTmvozpQpIRq-->时钟控制</div>
+      <button data-page-node-id="3eUpI0q5YVgIOyN048zSu7" class="btn primary" data-act="toggle" id="bToggle"><!--pnid:nzIINTY7MLOP5ONKjXkYWL-->▶ 开始比赛</button>
+      <div data-page-node-id="a1ULC2BmJxb6NQVunDu95Z" class="g3">
+        <button data-page-node-id="1vSzeT8Na2uQNOWrI8OURa" class="btn sm" data-act="prev"><!--pnid:AQnvAPU78VnFBQaIk0KO4B-->◀ 上级</button>
+        <button data-page-node-id="EoPs87hKumzFEMJUg1pdvd" class="btn sm" data-act="reset"><!--pnid:513UNbI7qRziVUliwcA8vQ-->↻ 重置</button>
+        <button data-page-node-id="dBGEfLez3mAIAEnduu63Vc" class="btn sm" data-act="next"><!--pnid:c3yEEBNq5j5MqIyldrg3ne-->下级 ▶</button>
+      </div>
+      <div data-page-node-id="qHBw7kQIo5cacE2GAnmgyW" class="g2" style="margin-top:8px">
+        <button data-page-node-id="5tkC3M0Bdr7OTVTPlXlvia" class="btn ghost sm" data-act="minus"><!--pnid:9uNNL3QPqvqpr5i4RyWQOh-->− 1 分钟</button>
+        <button data-page-node-id="k2zQ3Wk2FHaKUGQBp3FQA3" class="btn ghost sm" data-act="plus"><!--pnid:r1WCyizKFrQW3O2i7XOFDS-->+ 1 分钟</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="LxExMDf6fF8LKJVQVwuS3c" class="sect">
+      <div data-page-node-id="mynVJnb1wncUT53wx0PxHQ" class="h"><!--pnid:9vkXl8WVWI4CLFIqprrjXw-->参赛人数</div>
+      <div data-page-node-id="r0uRcaeSUpa03nfmrYHaed" class="counter">
+        <button data-page-node-id="J3m9mbkb9T7zGDSLiOKbxn" class="btn" data-act="entryDown"><!--pnid:g99iJPKsYqde1O4NwSnDSl-->−</button>
+        <div data-page-node-id="GGkzO02mqRbshrUJe9LUyl" class="cnum" id="cEntries"><!--pnid:pXaWdUi99GfZVJA5bhSI5J-->30</div>
+        <button data-page-node-id="wTaJpxb6yfFgFUvHDeKYlZ" class="btn" data-act="entryUp"><!--pnid:c1gEaSIrvHTHGdweGh2U42-->+</button>
+      </div>
+      <div data-page-node-id="q2YaAfnWqrFK515CU62lnC" class="csub"><!--pnid:QQFIFaXVMllyHrydEMrlCe-->剩余 <b data-page-node-id="7YyqtLo5r0RdJ1JZT4MMQT" id="cRemain"><!--pnid:hJtai11FWbV9jeU5quXIpV-->30</b><!--pnid:KusU0hdJUhFHWmm1KOPYlK--> · 已淘汰 <b data-page-node-id="Etublmo9gPuqqvf7pbMKx8" id="cElim"><!--pnid:j1rh9u55pXu4xfxFIxYuWF-->0</b></div>
+      <div data-page-node-id="gZCnMuIC6BZwu5hNalMwil" class="g3">
+        <button data-page-node-id="rr9VTCo045827Ajxyit9pu" class="btn ghost sm" data-act="elim"><!--pnid:8GtS785DuERnn2TUIYvRBQ-->淘汰 +1</button>
+        <button data-page-node-id="zzzAMgj9MjhO9oPiBXFC3I" class="btn ghost sm" data-act="elimUndo"><!--pnid:vvhWuezbDcOabztNK6q33D-->撤销</button>
+        <button data-page-node-id="pm3akGW6IDGb0qSntZglE8" class="btn ghost sm" data-act="entrySet"><!--pnid:wH3bWPvbapuRNDWJfShSQL-->直接设置</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="3g6MaCDv4aTrOMS1tLfgoH" class="sect">
+      <div data-page-node-id="m6dP6wvBfSsO0vuo4j2YGC" class="h"><!--pnid:NyS1hRXsWHvZ68bbnKFzBE-->赛事信息</div>
+      <label data-page-node-id="xYHtQGKeBeGjVewBvxysIN"><!--pnid:rndeItW0yRZh1WXSuSTdoB-->酒馆名称<input data-page-node-id="IFk9p9IAPRvR9PdSEp2Zx2" id="iVenue" maxlength="40"></label>
+      <label data-page-node-id="6unnK4POekvDXooP1E5Ije"><!--pnid:vxdLYb0wB3v8RUgH4l1Sdk-->比赛名称<input data-page-node-id="6LiRKCYLsQBC6MIY9Yp4WB" id="iTournament" maxlength="60"></label>
+      <button data-page-node-id="lUq4bO8Bnfu9VLCMyzJobu" class="btn primary" data-act="saveMeta"><!--pnid:u7riLT22fNFxKxGKShg3zH-->保存名称</button>
+    </div>
+
+    <div data-page-node-id="oLTjRsz4hzSAyZQ9DLfktF" class="sect">
+      <div data-page-node-id="oBJvu65nWXjh8KgVzUzsoG" class="h"><!--pnid:vqSx9m2bomvixetKwgvFM7-->语音播报</div>
+      <div data-page-node-id="WeTQUHuzleHfxfAGsxf8UD" class="g2">
+        <button data-page-node-id="GI1Ta1LufeUEvcGs3UV7XJ" class="btn ghost sm" data-act="voice" id="bVoice"><!--pnid:8ETSgfDq3tQzY3wf29ettJ-->🔊 语音：开</button>
+        <button data-page-node-id="Ve5Fr6QuaGrbwiT9gAivcY" class="btn ghost sm" data-act="announce"><!--pnid:fj4ExWkYOJlrC45NqTb4Wn-->播报当前级别</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="tZ6ayRxBRFl5K09Y7Ha1Kg" class="sect">
+      <div data-page-node-id="uk37MEB6wQRwVWYzQtLzH5" class="h"><!--pnid:qjB1JeUgMtz2pxn7qOMzzF-->盲注结构</div>
+      <div data-page-node-id="pRfbahREGNDyyCexprA8Mf" class="tip"><!--pnid:XfIGKkDGNYKFtimSzL5aPJ-->每级时长（分钟）、小盲、大盲、前注；勾选「休息」则该级不计盲注。修改后点「保存结构」。</div>
+      <div data-page-node-id="5248m7ZPpXuNBCYtqF9WzT" id="editor"></div>
+      <div data-page-node-id="wI8avFTp98ANzBOm9YuBDB" class="g2" style="margin-top:8px">
+        <button data-page-node-id="2i2KWeZu1stV3j5FffTvet" class="btn ghost sm" data-act="addLevel"><!--pnid:EOWBXSZXskgP0hFKAuEVPl-->+ 添加级别</button>
+        <button data-page-node-id="622b6CLiZGWJLKZtHJoXgx" class="btn primary sm" data-act="saveLevels"><!--pnid:RLkLH3XjmYxd4nbdG2RKjC-->保存结构</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="ka13KJJEgGaCoDMiZVlniK" class="sect">
+      <div data-page-node-id="GdtRE8iVKZdJ4CKD0WVeMe" class="h"><!--pnid:DhCNgsMjWHmk97b9k5liru-->配置与重置</div>
+      <div data-page-node-id="BWFdIAP84diV7qV9MSH9QX" class="g2">
+        <button data-page-node-id="LrZDOb39kym7UyxUAQCGvX" class="btn ghost sm" data-act="export"><!--pnid:XvGU8coUQVpWv1lbcxuNx2-->导出配置</button>
+        <button data-page-node-id="yKIIbdCVTwuWqhUuUI9Nuu" class="btn ghost sm" data-act="import"><!--pnid:WWEBmpCQJm30gmU3Ha05TU-->导入配置</button>
+      </div>
+      <input data-page-node-id="xWw5acY6AJj8kzOgDCtPEt" accept=".json,application/json" id="fileInput" type="file" style="display:none">
+      <button data-page-node-id="Zk7WsZ1xmbohV0AysCiSpL" class="btn danger" data-act="resetAll" style="margin-top:8px"><!--pnid:5HnCsTzfqF2D1oqNCVyMEx-->恢复默认设置（清空比赛）</button>
+      <div data-page-node-id="HuKodPiz5GvtPC1JxmDAF1" class="tip"><!--pnid:a3UO8QZbLxpOLAVIQ0DM68-->所有设置自动保存在本机浏览器，关掉重开不丢。导出配置可拷到另一台电脑导入。</div>
+    </div>
+  </div>
+</div>
+<div data-page-node-id="U2dhVyOKPTxIEtm4Z6JRzU" id="toast"></div>
+
+<script data-page-node-id="W5NKknaSmJBKe7iubaoS0L" data-pnid-children="mOEcPxE3yfYtPWXR2MLNno">
+'use strict';
+var KEY='mtt-offline-v1';
+var DEFAULT={
+  venue:'奈斯否酒馆', tournament:'奈斯否月赛', entries:30, eliminated:0,
+  levelIndex:0, running:false, started:false, voice:true,
+  levelEndsAt:null, remainingMs:20*60000,
+  levels:[
+    {name:'第 1 级别',minutes:20,sb:100,bb:200,ante:0,isBreak:false},
+    {name:'第 2 级别',minutes:20,sb:200,bb:400,ante:0,isBreak:false},
+    {name:'第 3 级别',minutes:20,sb:400,bb:800,ante:0,isBreak:false},
+    {name:'第 4 级别',minutes:20,sb:800,bb:1600,ante:0,isBreak:false},
+    {name:'第 5 级别',minutes:20,sb:1000,bb:2000,ante:0,isBreak:false},
+    {name:'第 6 级别',minutes:20,sb:2000,bb:4000,ante:0,isBreak:false},
+    {name:'第 7 级别',minutes:20,sb:4000,bb:8000,ante:0,isBreak:false},
+    {name:'第 8 级别',minutes:20,sb:8000,bb:16000,ante:0,isBreak:false},
+    {name:'第 9 级别',minutes:20,sb:10000,bb:20000,ante:0,isBreak:false},
+    {name:'第 10 级别',minutes:20,sb:40000,bb:80000,ante:0,isBreak:false},
+    {name:'第 11 级别',minutes:20,sb:160000,bb:320000,ante:0,isBreak:false}
+  ]
+};
+
+var s=load();
+var panelInit=false, editorSig='', voiceFirst=true, voiceLevel=null, voiceStarted=false,
+    voiceWarn='', voiceBreak=false, voiceAnnounce=0, zhVoice=null, unlocked=false;
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY));
+    if(o&&Array.isArray(o.levels)&&o.levels.length){
+      var r=Object.assign({},clone(DEFAULT),o);
+      r.running=false; r.levelEndsAt=null;   // 重开默认暂停，不偷跑
+      if(!Number.isFinite(r.remainingMs)) r.remainingMs=r.levels[0].minutes*60000;
+      r.levelIndex=Math.min(Math.max(0,r.levelIndex|0),r.levels.length-1);
+      return r;
+    }
+  }catch(e){}
+  return clone(DEFAULT);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+function cur(){return s.levels[s.levelIndex]||s.levels[0];}
+function remaining(){return s.running&&s.levelEndsAt?Math.max(0,s.levelEndsAt-Date.now()):Math.max(0,s.remainingMs||0);}
+function fmt(ms){
+  var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor((t%3600)/60),sec=t%60;
+  var p=function(n){return String(n).padStart(2,'0');};
+  return h>0?h+':'+p(m)+':'+p(sec):p(m)+':'+p(sec);
+}
+function nf(n){return Number(n||0).toLocaleString('zh-CN');}
+function blindText(l){if(!l)return '—';if(l.isBreak)return '休息 '+l.minutes+' 分钟';return nf(l.sb)+' / '+nf(l.bb)+(l.ante?' ('+nf(l.ante)+')':'');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1500);}
+
+function startLevel(keep){
+  var lv=cur(); s.remainingMs=Math.max(0,Number(lv.minutes)*60000);
+  if(keep&&s.running){s.levelEndsAt=Date.now()+s.remainingMs;}
+  else{s.running=false;s.levelEndsAt=null;}
+}
+function gotoLevel(i,keep){s.levelIndex=Math.min(Math.max(0,i|0),s.levels.length-1);startLevel(keep);}
+function ci(v,a,b,d){var n=Number(v);return Number.isFinite(n)?Math.min(b,Math.max(a,Math.round(n))):d;}
+
+function act(a,val){
+  switch(a){
+    case 'toggle':
+      if(s.running){s.remainingMs=Math.max(0,s.levelEndsAt-Date.now());s.running=false;s.levelEndsAt=null;}
+      else{if(s.remainingMs<=0)startLevel(false);s.running=true;s.started=true;s.levelEndsAt=Date.now()+s.remainingMs;}
+      break;
+    case 'prev':gotoLevel(s.levelIndex-1,true);break;
+    case 'next':gotoLevel(s.levelIndex+1,true);break;
+    case 'reset':startLevel(true);break;
+    case 'plus':s.remainingMs=Math.max(0,s.remainingMs+60000);if(s.running)s.levelEndsAt=Date.now()+s.remainingMs;break;
+    case 'minus':s.remainingMs=Math.max(0,s.remainingMs-60000);if(s.running)s.levelEndsAt=Date.now()+s.remainingMs;break;
+    case 'entryUp':s.entries=ci(s.entries+1,0,9999,s.entries);break;
+    case 'entryDown':s.entries=ci(s.entries-1,0,9999,s.entries);break;
+    case 'entrySet':{var v=prompt('输入参赛人数',String(s.entries));if(v!==null&&!isNaN(Number(v)))s.entries=ci(Number(v),0,9999,s.entries);break;}
+    case 'elim':s.eliminated=ci(s.eliminated+1,0,9999,s.eliminated);break;
+    case 'elimUndo':s.eliminated=ci(s.eliminated-1,0,9999,s.eliminated);break;
+    case 'saveMeta':s.venue=document.getElementById('iVenue').value.trim().slice(0,40)||s.venue;s.tournament=document.getElementById('iTournament').value.trim().slice(0,60)||s.tournament;toast('名称已保存');break;
+    case 'voice':s.voice=!s.voice;toast(s.voice?'语音已开启':'语音已关闭');break;
+    case 'announce':voiceAnnounce=0;speak(levelText(cur(),s.levelIndex));toast('已播报当前级别');return;
+    case 'addLevel':{var rows=readLevels(),last=rows[rows.length-1]||{};rows.push({name:'第 '+(rows.length+1)+' 级别',minutes:20,sb:(last.bb||100)*2,bb:(last.bb||100)*4,ante:0,isBreak:false});renderEditor(rows);break;}
+    case 'saveLevels':{var l=readLevels();if(!l.length){toast('至少保留一个级别');return;}s.levels=l;s.levelIndex=Math.min(s.levelIndex,l.length-1);startLevel(true);editorSig='';toast('盲注结构已保存');break;}
+    case 'export':doExport();return;
+    case 'import':document.getElementById('fileInput').click();return;
+    case 'resetAll':if(confirm('确定恢复默认设置？名称、人数、级别进度都会清空。')){s=clone(DEFAULT);panelInit=false;editorSig='';toast('已恢复默认');}break;
+    default:return;
+  }
+  save();render();
+}
+
+/* 语音播报（浏览器自带中文 TTS，离线可用） */
+function tts(){return window.speechSynthesis||null;}
+function pickVoice(){var t=tts();if(!t||typeof t.getVoices!=='function')return;var v=t.getVoices()||[];zhVoice=v.filter(function(x){return /^zh/i.test(x.lang||'');})[0]||v.filter(function(x){return /Chinese|中文|普通话/i.test(x.name||'');})[0]||null;if(typeof t.addEventListener==='function')t.addEventListener('voiceschanged',pickVoice);}
+function speak(text){
+  var t=tts();if(!t||!text||typeof SpeechSynthesisUtterance==='undefined')return;
+  try{t.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=1;u.volume=1;t.speak(u);}catch(e){}
+}
+function levelText(lv,i){if(!lv)return '';if(lv.isBreak)return '休息 '+lv.minutes+' 分钟';var n=lv.name||('第 '+(i+1)+' 级别');var x=n+'，小盲 '+lv.sb+'，大盲 '+lv.bb;if(lv.ante)x+='，前注 '+lv.ante;return x;}
+function unlockVoice(){if(unlocked)return;unlocked=true;pickVoice();var t=tts();if(t&&typeof SpeechSynthesisUtterance!=='undefined'){try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;t.speak(u);}catch(e){}}}
+function voiceCheck(){
+  var lv=cur(),key=s.levelIndex+'|'+lv.name,rms=remaining();
+  var warn=s.running&&rms>0&&rms<=60000?(s.levelIndex+'|warn'):'';
+  if(voiceFirst){voiceFirst=false;voiceLevel=key;voiceStarted=!!s.started;voiceWarn=warn;voiceBreak=!!lv.isBreak;return;}
+  if(!s.voice){voiceLevel=key;voiceStarted=!!s.started;voiceWarn=warn;voiceBreak=!!lv.isBreak;var t=tts();if(t){try{t.cancel();}catch(e){}}return;}
+  var said=false,say=function(x){if(!said){said=true;speak(x);}};
+  if(s.started&&!voiceStarted)say('比赛开始，'+levelText(lv,s.levelIndex));
+  voiceStarted=!!s.started;
+  if(key!==voiceLevel)say((voiceBreak&&!lv.isBreak?'休息结束，':'')+levelText(lv,s.levelIndex));
+  voiceLevel=key;voiceBreak=!!lv.isBreak;
+  if(warn&&warn!==voiceWarn)say('距离本级别结束还有一分钟');
+  voiceWarn=warn;
+}
+
+/* 盲注结构编辑器 */
+function readLevels(){
+  return Array.prototype.map.call(document.querySelectorAll('#editor .lrow'),function(r){return {
+    name:r.querySelector('.n').value.trim()||'级别',
+    minutes:Number(r.querySelector('.min').value)||20,
+    sb:Number(r.querySelector('.sb').value)||0,
+    bb:Number(r.querySelector('.bb').value)||0,
+    ante:Number(r.querySelector('.ante').value)||0,
+    isBreak:r.querySelector('.isbr').checked
+  };});
+}
+function renderEditor(force){
+  var sig=JSON.stringify(s.levels);
+  if(!force&&sig===editorSig)return;
+  editorSig=sig;
+  var h='<div class="lhead"><span>名称</span><span>分钟</span><span>SB</span><span>BB</span><span>ANTE</span><span>休息</span><span></span></div>';
+  h+=s.levels.map(function(l){return '<div class="lrow">'+
+    '<input class="n" value="'+String(l.name).replace(/"/g,'&quot;')+'">'+
+    '<input type="number" class="min" value="'+l.minutes+'">'+
+    '<input type="number" class="sb" value="'+l.sb+'">'+
+    '<input type="number" class="bb" value="'+l.bb+'">'+
+    '<input type="number" class="ante" value="'+l.ante+'">'+
+    '<label class="brk"><input type="checkbox" class="isbr"'+(l.isBreak?' checked':'')+'></label>'+
+    '<button class="del" data-act="delLevel">×</button></div>';}).join('');
+  document.getElementById('editor').innerHTML=h;
+}
+function doExport(){
+  try{var b=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='MTT比赛配置.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast('配置已导出');}catch(e){toast('导出失败');}
+}
+function doImport(file){
+  var r=new FileReader();
+  r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.levels)||!o.levels.length)throw 0;s=Object.assign({},clone(DEFAULT),o);s.running=false;s.levelEndsAt=null;s.levelIndex=Math.min(Math.max(0,s.levelIndex|0),s.levels.length-1);if(!Number.isFinite(s.remainingMs))s.remainingMs=s.levels[0].minutes*60000;save();panelInit=false;editorSig='';render();renderEditor(true);toast('配置已导入');}catch(e){toast('配置文件无效');}};
+  r.readAsText(file);
+}
+
+/* 渲染 */
+function render(){
+  var lv=cur(),nxt=s.levels[s.levelIndex+1],rms=remaining(),full=Math.max(1,lv.minutes*60000);
+  var $=function(id){return document.getElementById(id);};
+  $('venue').textContent=s.venue;$('tournament').textContent=s.tournament;
+  $('levelTag').textContent='LEVEL '+(s.levelIndex+1)+' / '+s.levels.length;
+  $('levelName').textContent=lv.name||('第 '+(s.levelIndex+1)+' 级别');
+  $('bigTimer').textContent=fmt(rms);
+  $('bigTimer').className='big-timer'+(s.running&&rms<=10000?' final':s.running&&rms<=120000?' warn':'');
+  $('progressFill').style.width=Math.min(100,Math.max(0,rms/full*100))+'%';
+  var pill=$('statusPill');pill.className='pill';
+  if(s.running&&lv.isBreak){pill.textContent='休 息 中';pill.classList.add('break');}
+  else if(s.running){pill.textContent='进 行 中';pill.classList.add('run');}
+  else if(rms>0&&rms<full){pill.textContent='已 暂 停';pill.classList.add('pause');}
+  else if(rms===0){pill.textContent='已 结 束';}
+  else{pill.textContent='未 开 始';}
+  document.getElementById('app').classList.toggle('break',!!lv.isBreak&&s.running);
+  $('sb').textContent=lv.isBreak?'—':nf(lv.sb);
+  $('bb').textContent=lv.isBreak?'—':nf(lv.bb);
+  $('ante').textContent=lv.isBreak?'—':nf(lv.ante);
+  $('entries').textContent=nf(s.entries);
+  $('eliminated').textContent=nf(s.eliminated);
+  $('remaining').textContent=nf(Math.max(0,s.entries-s.eliminated));
+  $('nextLevel').textContent=nxt?blindText(nxt):'已是最后级别';
+  $('badgeBox').classList.toggle('hide',!!s.started);
+
+  var strip=$('levelstrip'),sig=s.levels.map(function(l){return l.name+l.sb+l.bb+l.minutes;}).join('|')+'#'+s.levelIndex;
+  if(strip.dataset.sig!==sig){strip.dataset.sig=sig;strip.innerHTML=s.levels.map(function(l,i){
+    var cls='lv'+(i===s.levelIndex?' now':i<s.levelIndex?' past':'')+(l.isBreak?' br':'');
+    var t=l.isBreak?'休息':'L'+(i+1)+' '+nf(l.sb)+'/'+nf(l.bb);
+    return '<div class="'+cls+'" title="'+t+'">'+t+'</div>';
+  }).join('');}
+
+  $('bToggle').textContent=s.running?'⏸ 暂停比赛':'▶ 开始比赛';
+  $('bVoice').textContent=s.voice?'🔊 语音：开':'🔇 语音：关';
+  $('cEntries').textContent=nf(s.entries);
+  $('cRemain').textContent=nf(Math.max(0,s.entries-s.eliminated));
+  $('cElim').textContent=nf(s.eliminated);
+  if(!panelInit){$('iVenue').value=s.venue;$('iTournament').value=s.tournament;panelInit=true;}
+  if(document.getElementById('panel').classList.contains('open'))renderEditor();
+  voiceCheck();
+}
+
+/* 自动进级 */
+setInterval(function(){
+  if(!s.running||!s.levelEndsAt||Date.now()<s.levelEndsAt)return;
+  if(s.levelIndex<s.levels.length-1){
+    s.levelIndex++;startLevel(false);s.running=true;s.levelEndsAt=Date.now()+s.remainingMs;
+  }else{s.running=false;s.levelEndsAt=null;s.remainingMs=0;}
+  save();render();
+},200);
+setInterval(render,250);
+setInterval(function(){var d=new Date();document.getElementById('wallclock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');},1000);
+
+/* 全屏 / 面板 / 快捷键 */
+function toggleFs(){var e=document.documentElement;if(!document.fullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen||function(){return Promise.resolve();}).call(e).catch(function(){});}else if(document.exitFullscreen){document.exitFullscreen().catch(function(){});}}
+function togglePanel(f){var p=document.getElementById('panel');var open=typeof f==='boolean'?f:!p.classList.contains('open');p.classList.toggle('open',open);if(open)renderEditor(true);}
+document.addEventListener('fullscreenchange',function(){document.getElementById('hint').classList.toggle('hide',!!document.fullscreenElement);});
+document.getElementById('opBtn').onclick=function(){unlockVoice();togglePanel();};
+document.getElementById('app').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#opBtn'))return;unlockVoice();if(!document.fullscreenElement)toggleFs();});
+document.getElementById('panel').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='delLevel'){b.closest('.lrow').remove();return;}
+  unlockVoice();act(a);
+});
+document.getElementById('iVenue').addEventListener('change',function(){s.venue=this.value.trim().slice(0,40)||s.venue;save();render();});
+document.getElementById('iTournament').addEventListener('change',function(){s.tournament=this.value.trim().slice(0,60)||s.tournament;save();render();});
+document.getElementById('fileInput').addEventListener('change',function(){if(this.files&&this.files[0])doImport(this.files[0]);this.value='';});
+document.addEventListener('keydown',function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  var k=e.key;
+  if(k==='f'||k==='F'){unlockVoice();toggleFs();}
+  else if(k==='c'||k==='C'||k==='Escape'){togglePanel(k==='Escape'?false:undefined);}
+  else if(k===' '){e.preventDefault();unlockVoice();act('toggle');}
+  else if(k==='ArrowLeft'){unlockVoice();act('prev');}
+  else if(k==='ArrowRight'){unlockVoice();act('next');}
+  else if(k==='v'||k==='V'){unlockVoice();act('voice');}
+  else if(k==='r'||k==='R'){unlockVoice();act('reset');}
+});
+var wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')keepAwake();});
+keepAwake();
+render();
+</script>
+</body>
+</html>
